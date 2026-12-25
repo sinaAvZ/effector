@@ -2289,13 +2289,25 @@ type RebuildClockArray<
   Target extends readonly unknown[],
   FilterMode extends ('noFilter' | 'Boolean')
 > = Clock extends ReadonlyArray<infer ClockUnit>
-  ? ClockUnit extends Unit<infer ClockType>
-    ? ReadonlyArray<RebuildClockArrayUnit<
-      ClockUnit,
-      FilterMode extends 'noFilter' ? ClockType : NonNullable<ClockType>,
-      Target
-    >>
-    : never
+  ? [ClockUnit] extends [never]
+    ? never
+    // A single target does not require the array itself to be homogeneous.
+    // Keep multi-target validation separate: every clock must match every target.
+    : Target extends readonly [unknown]
+      ? ReadonlyArray<ClockUnit extends Unit<infer ClockType>
+        ? RebuildClockArrayUnit<
+          ClockUnit,
+          FilterMode extends 'noFilter' ? ClockType : NonNullable<ClockType>,
+          Target
+        >
+        : never>
+      : ClockUnit extends Unit<infer ClockType>
+        ? ReadonlyArray<RebuildClockArrayUnit<
+          ClockUnit,
+          FilterMode extends 'noFilter' ? ClockType : NonNullable<ClockType>,
+          Target
+        >>
+        : never
   : never
 
 type RebuildTargetArrayUnit<
@@ -2595,61 +2607,40 @@ type DataSourceFunction<Source, Clock> =
     ? (clk: TypeOfClock<Clock>) => any
     : never
 
+// Distribute over individual target units before checking their payloads.
+// An inferred array element in TS 7.1 can be a union of different units.
+type MapTargetSoft<SourceType, TargetUnit, Mode extends 'fnRet' | 'src' | 'clk'> = TargetUnit extends UnitTargetable<infer TargetType>
+  ? [SourceType] extends [Readonly<TargetType>]
+    ? TargetUnit
+    : WhichType<TargetType> extends ('void' | 'any')
+      ? TargetUnit
+      : IfAssignable<SourceType, TargetType,
+        TargetUnit,
+        Mode extends 'fnRet'
+          ? never & {fnResult: SourceType; targetType: TargetType}
+          : Mode extends 'src'
+            ? never & {sourceType: SourceType; targetType: TargetType}
+            : {clockType: SourceType; targetType: TargetType}
+        >
+  : never
+
 type TypeOfTargetSoft<SourceType, Target extends Units | ReadonlyArray<Unit<any>>, Mode extends 'fnRet' | 'src' | 'clk'> =
   Target extends UnitTargetable<any>
-    ? Target extends UnitTargetable<infer TargetType>
-      ? [SourceType] extends [Readonly<TargetType>]
-        ? Target
-        : WhichType<TargetType> extends ('void' | 'any')
-          ? Target
-          : IfAssignable<SourceType, TargetType,
-            Target,
-            Mode extends 'fnRet'
-              ? never & {fnResult: SourceType; targetType: TargetType}
-              : Mode extends 'src'
-                ? never & {sourceType: SourceType; targetType: TargetType}
-                : {clockType: SourceType; targetType: TargetType}
-            >
-      : never
-    : {
-      [
-        K in keyof Target
-      ]: Target[K] extends UnitTargetable<infer TargetType>
-        ? [SourceType] extends [Readonly<TargetType>]
-          ? Target[K]
-          : WhichType<TargetType> extends ('void' | 'any')
-            ? Target[K]
-            : IfAssignable<SourceType, TargetType,
-              Target[K],
-              Mode extends 'fnRet'
-                ? never & {fnResult: SourceType; targetType: TargetType}
-                : Mode extends 'src'
-                  ? never & {sourceType: SourceType; targetType: TargetType}
-                  : {clockType: SourceType; targetType: TargetType}
-              >
-        : never
-    }
+    ? MapTargetSoft<SourceType, Target, Mode>
+    : {[K in keyof Target]: MapTargetSoft<SourceType, Target[K], Mode>}
+
+type MapTarget<SourceType, TargetUnit> = TargetUnit extends UnitTargetable<infer TargetType>
+  ? [SourceType] extends [Readonly<TargetType>]
+    ? TargetUnit
+    : WhichType<TargetType> extends ('void' | 'any')
+      ? TargetUnit
+      : SourceType
+  : never
 
 type TypeOfTarget<SourceType, Target extends UnitsTarget | ReadonlyArray<UnitTargetable<any>>> =
   Target extends UnitTargetable<any>
-    ? Target extends UnitTargetable<infer TargetType>
-      ? [SourceType] extends [Readonly<TargetType>]
-        ? Target
-        : WhichType<TargetType> extends ('void' | 'any')
-          ? Target
-          : SourceType
-      : never
-    : {
-      [
-        K in keyof Target
-      ]: Target[K] extends UnitTargetable<infer TargetType>
-        ? [SourceType] extends [Readonly<TargetType>]
-          ? Target[K]
-          : WhichType<TargetType> extends ('void' | 'any')
-            ? Target[K]
-            : SourceType
-        : never
-    }
+    ? MapTarget<SourceType, Target>
+    : {[K in keyof Target]: MapTarget<SourceType, Target[K]>}
 
 type RebuildFnReturnByTarget<FnReturn, TargetType, TargetTypeSubset = GetUnionLast<TargetType>> =
   [TargetType] extends [never]

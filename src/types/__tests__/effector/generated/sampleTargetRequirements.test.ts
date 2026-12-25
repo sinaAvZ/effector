@@ -2692,12 +2692,22 @@ test('void, array, source (should fail)', () => {
   }
   expect(typecheck).toMatchInlineSnapshot(`
     "
+    Unmarked error at test line 15 'target: selected,'
+    Object literal may only specify known properties, and 'target' does not exist in type '{ source: Unit<void>; error: \\"source should extend target type\\"; }'.
+    Unmarked error at test line 31 'target: selected,'
+    Object literal may only specify known properties, and 'target' does not exist in type '{ source: Unit<void>; error: \\"source should extend target type\\"; }'.
     Unmarked error at test line 63 'target: selected,'
     Type '(EventCallable<{ a: number; }> | EventCallable<{ b: string; }>)[]' is not assignable to type 'Unit<void>[]'.
       Type 'EventCallable<{ a: number; }> | EventCallable<{ b: string; }>' is not assignable to type 'Unit<void>'.
         Type 'EventCallable<{ a: number; }>' is not assignable to type 'Unit<void>'.
           Types of property '__' are incompatible.
             Type '{ a: number; }' is not assignable to type 'void'.
+    Unmarked error at test line 79 'target: selected,'
+    Type '(EventCallable<unknown> | EventCallable<{ a: number; }>)[]' is not assignable to type 'Unit<void>[]'.
+      Type 'EventCallable<unknown> | EventCallable<{ a: number; }>' is not assignable to type 'Unit<void>'.
+        Type 'EventCallable<unknown>' is not assignable to type 'Unit<void>'.
+          Types of property '__' are incompatible.
+            Type 'unknown' is not assignable to type 'void'.
     "
   `)
 })
@@ -2954,6 +2964,12 @@ test('void, array, fn (should fail)', () => {
   }
   expect(typecheck).toMatchInlineSnapshot(`
     "
+    Unmarked error at test line 14 'fn: value => {'
+    Type '(value: void) => void' is not assignable to type '(value?: void | undefined) => never'.
+      Type 'void' is not assignable to type 'never'.
+    Unmarked error at test line 33 'fn: value => {'
+    Type '(value: void) => void' is not assignable to type '(value?: void | undefined) => never'.
+      Type 'void' is not assignable to type 'never'.
     Unmarked error at test line 71 'fn: value => {'
     Type '(value: void) => void' is not assignable to type '(value?: void | undefined) => never'.
       Type 'void' is not assignable to type 'never'.
@@ -2963,6 +2979,9 @@ test('void, array, fn (should fail)', () => {
         Type 'EventCallable<{ a: number; }>' is not assignable to type 'Unit<void>'.
           Types of property '__' are incompatible.
             Type '{ a: number; }' is not assignable to type 'void'.
+    Unmarked error at test line 90 'fn: value => {'
+    Type '(value: void) => void' is not assignable to type '(value?: void | undefined) => never'.
+      Type 'void' is not assignable to type 'never'.
     "
   `)
 })
@@ -4175,10 +4194,20 @@ test('unknown, array, source (should fail)', () => {
   }
   expect(typecheck).toMatchInlineSnapshot(`
     "
+    Unmarked error at test line 13 'source: input,'
+    Type 'EventCallable<unknown>' is not assignable to type 'Unit<void>'.
+      Types of property '__' are incompatible.
+        Type 'unknown' is not assignable to type 'void'.
+    Unmarked error at test line 29 'source: input,'
+    Type 'EventCallable<unknown>' is not assignable to type 'Unit<void>'.
+      Types of property '__' are incompatible.
+        Type 'unknown' is not assignable to type 'void'.
     Unmarked error at test line 61 'source: input,'
     Type 'EventCallable<unknown>' is not assignable to type 'Unit<{ a: number; } | { b: string; }>'.
       Types of property '__' are incompatible.
         Type 'unknown' is not assignable to type '{ a: number; } | { b: string; }'.
+    Unmarked error at test line 79 'target: selected,'
+    Object literal may only specify known properties, and 'target' does not exist in type '{ source: Unit<unknown>; error: \\"source should extend target type\\"; }'.
     "
   `)
 })
@@ -4421,7 +4450,16 @@ test('unknown, array, fn (should fail)', () => {
   }
   expect(typecheck).toMatchInlineSnapshot(`
     "
+    Unmarked error at test line 14 'fn: value => {'
+    Type '(value: unknown) => unknown' is not assignable to type '(value: unknown) => never'.
+      Type 'unknown' is not assignable to type 'never'.
+    Unmarked error at test line 33 'fn: value => {'
+    Type '(value: unknown) => unknown' is not assignable to type '(value: unknown) => never'.
+      Type 'unknown' is not assignable to type 'never'.
     Unmarked error at test line 71 'fn: value => {'
+    Type '(value: unknown) => unknown' is not assignable to type '(value: unknown) => never'.
+      Type 'unknown' is not assignable to type 'never'.
+    Unmarked error at test line 90 'fn: value => {'
     Type '(value: unknown) => unknown' is not assignable to type '(value: unknown) => never'.
       Type 'unknown' is not assignable to type 'never'.
     "
@@ -7067,7 +7105,24 @@ test('{a: number}, array, source (should fail)', () => {
   }
   expect(typecheck).toMatchInlineSnapshot(`
     "
-    no errors
+    Unmarked error at test line 15 'target: selected,'
+    Type '(EventCallable<void> | EventCallable<never>)[]' is not assignable to type 'Unit<{ a: number; }>[]'.
+      Type 'EventCallable<void> | EventCallable<never>' is not assignable to type 'Unit<{ a: number; }>'.
+        Type 'EventCallable<void>' is not assignable to type 'Unit<{ a: number; }>'.
+          Types of property '__' are incompatible.
+            Type 'void' is not assignable to type '{ a: number; }'.
+    Unmarked error at test line 31 'target: selected,'
+    Type '(EventCallable<void> | EventCallable<never>)[]' is not assignable to type 'Unit<{ a: number; }>[]'.
+      Type 'EventCallable<void> | EventCallable<never>' is not assignable to type 'Unit<{ a: number; }>'.
+        Type 'EventCallable<void>' is not assignable to type 'Unit<{ a: number; }>'.
+          Types of property '__' are incompatible.
+            Type 'void' is not assignable to type '{ a: number; }'.
+    Unmarked error at test line 63 'target: selected,'
+    Type '(EventCallable<{ a: number; }> | EventCallable<{ b: string; }>)[]' is not assignable to type 'Unit<{ a: number; }>[]'.
+      Type 'EventCallable<{ a: number; }> | EventCallable<{ b: string; }>' is not assignable to type 'Unit<{ a: number; }>'.
+        Type 'EventCallable<{ b: string; }>' is not assignable to type 'Unit<{ a: number; }>'.
+          Types of property '__' are incompatible.
+            Property 'a' is missing in type '{ b: string; }' but required in type '{ a: number; }'.
     "
   `)
 })
@@ -7338,7 +7393,27 @@ test('{a: number}, array, fn (should fail)', () => {
   }
   expect(typecheck).toMatchInlineSnapshot(`
     "
-    no errors
+    Unmarked error at test line 14 'fn: value => {'
+    Type '(value: { a: number; }) => { a: number; }' is not assignable to type '(value: { a: number; }) => never'.
+      Type '{ a: number; }' is not assignable to type 'never'.
+    Unmarked error at test line 18 'target: selected,'
+    Type '(EventCallable<void> | EventCallable<never>)[]' is not assignable to type 'Unit<{ a: number; }>[]'.
+      Type 'EventCallable<void> | EventCallable<never>' is not assignable to type 'Unit<{ a: number; }>'.
+        Type 'EventCallable<void>' is not assignable to type 'Unit<{ a: number; }>'.
+          Types of property '__' are incompatible.
+            Type 'void' is not assignable to type '{ a: number; }'.
+    Unmarked error at test line 33 'fn: value => {'
+    Type '(value: { a: number; }) => { a: number; }' is not assignable to type '(value: { a: number; }) => never'.
+      Type '{ a: number; }' is not assignable to type 'never'.
+    Unmarked error at test line 37 'target: selected,'
+    Type '(EventCallable<void> | EventCallable<never>)[]' is not assignable to type 'Unit<{ a: number; }>[]'.
+      Type 'EventCallable<void> | EventCallable<never>' is not assignable to type 'Unit<{ a: number; }>'.
+        Type 'EventCallable<void>' is not assignable to type 'Unit<{ a: number; }>'.
+          Types of property '__' are incompatible.
+            Type 'void' is not assignable to type '{ a: number; }'.
+    Unmarked error at test line 71 'fn: value => {'
+    Type '(value: { a: number; }) => { a: number; }' is not assignable to type '(value: { a: number; }) => never'.
+      Type '{ a: number; }' is not assignable to type 'never'.
     "
   `)
 })
@@ -8519,7 +8594,18 @@ test('{a: number; b: string}, array, source (should fail)', () => {
   }
   expect(typecheck).toMatchInlineSnapshot(`
     "
-    no errors
+    Unmarked error at test line 15 'target: selected,'
+    Type '(EventCallable<void> | EventCallable<never>)[]' is not assignable to type 'Unit<{ a: number; b: string; }>[]'.
+      Type 'EventCallable<void> | EventCallable<never>' is not assignable to type 'Unit<{ a: number; b: string; }>'.
+        Type 'EventCallable<void>' is not assignable to type 'Unit<{ a: number; b: string; }>'.
+          Types of property '__' are incompatible.
+            Type 'void' is not assignable to type '{ a: number; b: string; }'.
+    Unmarked error at test line 31 'target: selected,'
+    Type '(EventCallable<void> | EventCallable<never>)[]' is not assignable to type 'Unit<{ a: number; b: string; }>[]'.
+      Type 'EventCallable<void> | EventCallable<never>' is not assignable to type 'Unit<{ a: number; b: string; }>'.
+        Type 'EventCallable<void>' is not assignable to type 'Unit<{ a: number; b: string; }>'.
+          Types of property '__' are incompatible.
+            Type 'void' is not assignable to type '{ a: number; b: string; }'.
     "
   `)
 })
@@ -8792,7 +8878,24 @@ test('{a: number; b: string}, array, fn (should fail)', () => {
   }
   expect(typecheck).toMatchInlineSnapshot(`
     "
-    no errors
+    Unmarked error at test line 14 'fn: value => {'
+    Type '(value: { a: number; b: string; }) => { a: number; b: string; }' is not assignable to type '(value: { a: number; b: string; }) => never'.
+      Type '{ a: number; b: string; }' is not assignable to type 'never'.
+    Unmarked error at test line 18 'target: selected,'
+    Type '(EventCallable<void> | EventCallable<never>)[]' is not assignable to type 'Unit<{ a: number; b: string; }>[]'.
+      Type 'EventCallable<void> | EventCallable<never>' is not assignable to type 'Unit<{ a: number; b: string; }>'.
+        Type 'EventCallable<void>' is not assignable to type 'Unit<{ a: number; b: string; }>'.
+          Types of property '__' are incompatible.
+            Type 'void' is not assignable to type '{ a: number; b: string; }'.
+    Unmarked error at test line 33 'fn: value => {'
+    Type '(value: { a: number; b: string; }) => { a: number; b: string; }' is not assignable to type '(value: { a: number; b: string; }) => never'.
+      Type '{ a: number; b: string; }' is not assignable to type 'never'.
+    Unmarked error at test line 37 'target: selected,'
+    Type '(EventCallable<void> | EventCallable<never>)[]' is not assignable to type 'Unit<{ a: number; b: string; }>[]'.
+      Type 'EventCallable<void> | EventCallable<never>' is not assignable to type 'Unit<{ a: number; b: string; }>'.
+        Type 'EventCallable<void>' is not assignable to type 'Unit<{ a: number; b: string; }>'.
+          Types of property '__' are incompatible.
+            Type 'void' is not assignable to type '{ a: number; b: string; }'.
     "
   `)
 })
